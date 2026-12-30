@@ -1,0 +1,22 @@
+[package]
+name = "hidrawire"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Post-quantum P2P wire primitives, BEP 52 Merkle/FastCDC chunking, and two-stage DHT manifests for GitHidra"
+
+[dependencies]
+blake3 = "1.5"
+chacha20poly1305 = "0.10"
+ed25519-dalek = { version = "2.1", features = ["rand_core"] }
+fastcdc = "3.1"
+fips203 = "0.4"
+fips204 = "0.4"
+hex = "0.4"
+rand = "0.8"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+thiserror = "2.0"
+x25519-dalek = { version = "2.0", features = ["static_secrets"] }
+zeroize = { version = "1.8", features = ["derive"] }
