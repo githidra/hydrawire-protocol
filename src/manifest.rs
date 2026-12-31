@@ -3,6 +3,7 @@
 //! ============================================================================
 //! Reality check: BitTorrent's public Mainline DHT (BEP 44) drops any mutable
 //! value `v` larger than 1,000 bytes. An ML-DSA-65 signature alone is 3,309 bytes.
+//! Every AI bot on earth forgets this and ships a broken spec. Not me tho im built diff.
 //!
 //! Solution:
 //! - Stage 1 (`DhtPointer`): Tiny Ed25519-signed routing hint (<= 250 bytes,
@@ -11,6 +12,7 @@
 //!   `Ed25519 + ML-DSA-65` signature, fetched over HidraWire / BEP 10.
 //!
 //! Both stages must match and verify before a client moves its branch pointer.
+//! ("There are no laws against the BEP 44 packets Batman!")
 
 use ed25519_dalek::{Signature as EdSig, Signer, Verifier};
 use serde::{Deserialize, Serialize};
@@ -146,10 +148,10 @@ pub fn sign_two_stage_bundle(
 
 /// Full end-to-end verification of Stage 1 BEP 44 pointer + Stage 2 Hybrid PQC manifest.
 pub fn verify_two_stage_bundle(bundle: &SignedBundle) -> Result<(), HidraError> {
-    unfuck_dht_envelope(&bundle.stage1_dht_pointer, &bundle.stage2_manifest)
+    unfuck_bep44_soup(&bundle.stage1_dht_pointer, &bundle.stage2_manifest)
 }
 
-fn unfuck_dht_envelope(ptr: &DhtPointer, manifest: &RepoManifest) -> Result<(), HidraError> {
+fn unfuck_bep44_soup(ptr: &DhtPointer, manifest: &RepoManifest) -> Result<(), HidraError> {
     // 0. Enforce BEP 44 1 KB wire cap
     let ptr_wire = serde_json::to_vec(ptr)?;
     if ptr_wire.len() > BEP44_MAX_VALUE_BYTES {

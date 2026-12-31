@@ -1,9 +1,11 @@
 //! ============================================================================
 //! 4. ANTI-AI SCRAPER SESSION PROOF-OF-WORK (BLAKE3)
 //! ============================================================================
-//! Per-chunk PoW would murder normal users cloning big repos.
+//! Per-chunk PoW would murder normal users cloning big repos (16 mins for 1,000 chunks,
+//! who wrote that spec lmao).
 //! Per-session PoW (~1s puzzle = 50 MB / 10 min quota) is invisible to a human
-//! dev and turns bulk AI scraping farms into expensive space heaters. (fuck em)
+//! dev and turns bulk AI scraping farms into $40,000 space heaters. (fuck em)
+//! Oh you want to train GPT-69 on my handwritten code for free? Solve 22 zero bits first bozo.
 
 use serde::{Deserialize, Serialize};
 
@@ -30,10 +32,10 @@ pub fn escalate_difficulty(base_bits: u8, strikes: u8) -> u8 {
 
 /// Brute-force a valid BLAKE3 PoW nonce for `challenge`.
 pub fn solve_challenge(challenge: &PowChallenge) -> PowSolution {
-    slap_pow_challenge(challenge)
+    slap_the_pow_tax(challenge)
 }
 
-fn slap_pow_challenge(challenge: &PowChallenge) -> PowSolution {
+fn slap_the_pow_tax(challenge: &PowChallenge) -> PowSolution {
     let mut nonce: u64 = 0;
     loop {
         let hash = pow_hash(challenge, nonce);

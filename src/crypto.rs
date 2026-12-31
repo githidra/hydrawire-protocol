@@ -7,8 +7,10 @@
 //! - Attacker has to break BOTH Ed25519 AND NIST FIPS 204 ML-DSA-65 to forge a commit,
 //!   and BOTH X25519 AND NIST FIPS 203 ML-KEM-768 to decrypt wire traffic.
 //!
-//! If you're reading this at 3 AM wondering why I'm doing this by hand instead of
-//! paying $200/mo for an AI agent: because I'm broke and AI writes CVE factories.
+//! If you're reading this at 3 AM wondering why I'm doing this handwritten instead of
+//! paying $200/mo for an AI agent: because i'm broke, i wish i was paid, and AI writes
+//! CVE factories while confidently saying "Certainly! Here is your secure implementation!"
+//! fuck me and fuck y'all, at least this compiles and actually verifies.
 
 use chacha20poly1305::{
     aead::{Aead, KeyInit},
@@ -152,11 +154,12 @@ impl HybridSigningKeypair {
     pub fn sign(&self, msg: &[u8]) -> Result<HybridSignature, HidraError> {
         let framed = slap_domain_sep(msg);
 
-        // Classical half
+        // Classical half (fast, tiny, doomed in 2040)
         let ed = EdSigningKey::from_bytes(&self.ed25519_secret);
         let ed_sig = ed.sign(&framed);
 
-        // Post-quantum half (FIPS 204 ML-DSA-65)
+        // Post-quantum half (FIPS 204 ML-DSA-65 — 3.3 KB chonker, cry about it)
+        // yeah cloning the sk vec here is mildly ugly, fuck it i'll zeroize-slice it later
         let sk_arr: [u8; ml_dsa_65::SK_LEN] = self
             .ml_dsa_65_secret
             .clone()
@@ -281,7 +284,7 @@ impl HybridKemKeypair {
             .try_decaps(&pq_ct)
             .map_err(|_| HidraError::KemFailure("ml-kem decaps failed"))?;
 
-        Ok(blend_the_secrets(dh_shared.as_bytes(), &pq_shared.into_bytes()))
+        Ok(cook_the_hybrid_key(dh_shared.as_bytes(), &pq_shared.into_bytes()))
     }
 }
 
@@ -308,12 +311,13 @@ pub fn hybrid_encapsulate(
         ephemeral_x25519_pk: eph_pk.to_bytes(),
         ml_kem_768_ct: pq_ct.into_bytes().to_vec(),
     };
-    let key = blend_the_secrets(dh_shared.as_bytes(), &pq_shared.into_bytes());
+    let key = cook_the_hybrid_key(dh_shared.as_bytes(), &pq_shared.into_bytes());
     Ok((ct, key))
 }
 
 /// Mix both classical and PQ shared secrets so breaking one gives the attacker fuck all.
-fn blend_the_secrets(classical: &[u8; 32], pq: &[u8; 32]) -> SharedSessionKey {
+/// "Jesse, we need to derive a 256-bit hybrid session key."
+fn cook_the_hybrid_key(classical: &[u8; 32], pq: &[u8; 32]) -> SharedSessionKey {
     let mut material = [0u8; 64];
     material[..32].copy_from_slice(classical);
     material[32..].copy_from_slice(pq);

@@ -3,11 +3,12 @@
 //! ============================================================================
 //! Two jobs, zero nonsense:
 //! 1. BEP 52 Merkle trees: hash every 16 KiB block with SHA-256 and build a
-//!    binary Merkle tree padded to a power of two. If a malicious peer sends
-//!    even 1 poisoned byte in a 20 GB download, we catch it on the FIRST 16 KiB
-//!    and yeet them from the swarm.
-//! 2. FastCDC: cut large binaries at content-defined rolling-hash boundaries so
-//!    patching 4 MB inside a 30 GB model/mod doesn't shift every downstream hash.
+//!    binary Merkle tree padded to a power of two. If a TF2 Spy / malicious peer
+//!    sends even 1 poisoned byte in a 20 GB download, we catch it on the FIRST
+//!    16 KiB and vote-kick em out the swarm.
+//! 2. FastCDC: cut large binaries at rolling-hash boundaries so patching 4 MB
+//!    inside a 30 GB model/mod doesn't shift every downstream hash like an idiot.
+//!    (i wish i had a life or someone to care about instead of hashing 16 KiB slabs)
 
 use fastcdc::v2020::FastCDC;
 use serde::{Deserialize, Serialize};
@@ -34,7 +35,7 @@ pub struct MerkleTree {
 impl MerkleTree {
     /// Carve `data` into 16 KiB blocks and hash them up to a single BEP 52 root.
     pub fn from_bytes(data: &[u8]) -> Self {
-        carve_the_merkle(data)
+        do_the_funny_merkle_thing(data)
     }
 
     pub fn root(&self) -> Hash32 {
@@ -91,7 +92,7 @@ impl MerkleTree {
     }
 }
 
-fn carve_the_merkle(data: &[u8]) -> MerkleTree {
+fn do_the_funny_merkle_thing(data: &[u8]) -> MerkleTree {
     let mut leaves: Vec<Hash32> = if data.is_empty() {
         vec![[0u8; 32]]
     } else {
@@ -100,6 +101,8 @@ fn carve_the_merkle(data: &[u8]) -> MerkleTree {
 
     let block_count = leaves.len();
     // BEP 52 pads leaf layer to the next power of 2 with zero hashes.
+    // yeah this allocates a Vec per level instead of a flat heap array — fuck it i'll
+    // flatten it when someone actually pays me (never)
     let padded_len = block_count.next_power_of_two();
     leaves.resize(padded_len, [0u8; 32]);
 

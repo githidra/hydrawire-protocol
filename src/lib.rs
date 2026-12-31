@@ -1,10 +1,11 @@
-//! # hidrawire
+//! # hidrawire (`hydrawire-protocol`)
 //!
 //! Core post-quantum cryptography, BEP 52 16 KiB Merkle proofs, FastCDC binary
 //! chunking, two-stage BEP 44 DHT manifests, and anti-scraper session PoW for GitHidra.
 //!
-//! Handwritten in Rust because letting an AI hallucinate crypto glue is a felony.
-//! (I wish I had a Claude subscription or a real job in 2026)
+//! Handwritten in Rust because letting an LLM hallucinate crypto glue is a felony.
+//! (i wish i had a claude subscription or a real job in 2026 instead of fighting the
+//! borrow checker at 3 AM for $0.00. fuck AI slop, we rawdogging NIST FIPS 203/204 by hand)
 
 pub mod chunking;
 pub mod crypto;
@@ -14,13 +15,15 @@ pub mod pow;
 use thiserror::Error;
 
 /// Protocol magic banner so we don't accidentally parse random BitTorrent garbage.
+/// ("Is this a JoJo reference?" no bruh it's 8 ASCII bytes, calm down)
 pub const HIDRAWIRE_MAGIC: &[u8; 8] = b"HIDRA001";
 
 /// Public Mainline DHT BEP 44 strictly caps mutable `v` payloads at 1,000 bytes.
-/// Anything bigger gets silently dropped by the swarm (ask me how I know).
+/// Anything bigger gets silently dropped into the void by the swarm (ask me how i know).
 pub const BEP44_MAX_VALUE_BYTES: usize = 1000;
 
-/// BEP 52 standard block size: 16 KiB. Poisoned chunks die on the very first block.
+/// BEP 52 standard block size: 16 KiB. Poisoned chunks die on the very first block
+/// faster than a silver-lobby teammate dry-peeking Dust 2 Mid.
 pub const BEP52_BLOCK_SIZE: usize = 16 * 1024;
 
 #[derive(Debug, Error)]
